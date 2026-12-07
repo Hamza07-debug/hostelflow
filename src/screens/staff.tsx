@@ -13,7 +13,7 @@ export function StaffHome({ user, onLogout }: { user: User; onLogout: () => void
   const greeting = (hour < 12 ? 'Good morning, ' : hour < 17 ? 'Good afternoon, ' : 'Good evening, ') + user.name;
   return (
     <div className="screen wide">
-      <StaffBar active="Home" onLogout={onLogout} />
+      <StaffBar active="Home" onLogout={onLogout} userName={user.name} />
       <main className="content">
         {stale && <OfflineBanner />}
         <h1>{greeting}</h1>

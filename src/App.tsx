@@ -28,7 +28,14 @@ export default function App() {
     else if (user && user.role !== 'student' && !route.startsWith('/staff')) go('/staff');
   }, [user, route]);
 
-  if (user === undefined) return <div className="screen"><div className="center-load"><span className="spinner" /><p>Opening HostelFlow…</p></div></div>;
+  if (user === undefined) return (
+    <div className="screen">
+      <div className="center-load" role="status" aria-label="Loading HostelFlow">
+        <span className="spinner" aria-hidden="true" />
+        <p>Opening HostelFlow…</p>
+      </div>
+    </div>
+  );
 
   let screen;
   if (!user) screen = <Login onDone={(u) => { setUser(u); setExpired(false); const back = sessionStorage.getItem('returnTo'); sessionStorage.removeItem('returnTo'); go(back && back !== '/login' ? back : homeOf(u)); }} />;
@@ -68,6 +75,6 @@ function NotBuilt({ user, route, onLogout }: { user: User; route: string; onLogo
       {user.role === 'student' && route === '/profile' && <Button kind="text" full={false} onClick={onLogout}>Log out</Button>}
     </EmptyState>
   );
-  if (user.role !== 'student') return <div className="screen wide"><StaffBar active={tab} onLogout={onLogout} /><main className="content"><h1>{title}</h1>{block}</main></div>;
+  if (user.role !== 'student') return <div className="screen wide"><StaffBar active={tab} onLogout={onLogout} userName={user.name} /><main className="content"><h1>{title}</h1>{block}</main></div>;
   return <div className="screen"><AppBar title={title} back={route === '/leave' ? () => history.back() : undefined} /><main className="content">{block}</main><TabBar active={tab} /></div>;
 }

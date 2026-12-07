@@ -1,5 +1,5 @@
 // Shared components. Each one matches a component in the Figma Design System page.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ICONS, type IconName } from './icons';
 import { ApiError, type Status } from './data';
 
@@ -147,14 +147,37 @@ export function Snackbar({ kind = 'success', message, action, onAction, onClose 
 }
 
 export function Dialog({ title, body, cancel, confirm, onCancel, onConfirm }: { title: string; body: string; cancel?: string; confirm: string; onCancel?: () => void; onConfirm: () => void }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+
+  // Focus trap
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (!el) return;
+    const focusable = el.querySelectorAll<HTMLElement>(
+      'button:not(:disabled), [href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+    );
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    first?.focus();
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      if (e.shiftKey) { if (document.activeElement === first) { e.preventDefault(); last?.focus(); } }
+      else { if (document.activeElement === last) { e.preventDefault(); first?.focus(); } }
+    };
+    el.addEventListener('keydown', trap);
+    return () => el.removeEventListener('keydown', trap);
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && onCancel) onCancel(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onCancel]);
+
   return (
-    <div className="scrim" onClick={onCancel}>
-      <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-body" onClick={(e) => e.stopPropagation()}>
+    <div className="scrim" onClick={onCancel} role="presentation">
+      <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-body"
+        ref={dialogRef} onClick={(e) => e.stopPropagation()}>
         <h2 id="dlg-title">{title}</h2>
         <p id="dlg-body">{body}</p>
         <div className="dialog-actions">
@@ -169,7 +192,7 @@ export function Dialog({ title, body, cancel, confirm, onCancel, onConfirm }: { 
 export function EmptyState({ icon, title, body, action, onAction, problem, children }: { icon: IconName; title: string; body: string; action?: string; onAction?: () => void; problem?: boolean; children?: ReactNode }) {
   return (
     <div className="empty">
-      <span className={`empty-icon${problem ? ' is-problem' : ''}`}><Icon name={icon} size={36} /></span>
+      <span className={`empty-icon${problem ? ' is-problem' : ''}`} aria-hidden="true"><Icon name={icon} size={36} /></span>
       <h2>{title}</h2>
       <p>{body}</p>
       {action && <Button full={false} onClick={onAction}>{action}</Button>}
@@ -194,7 +217,11 @@ export function Skeleton({ n = 3 }: { n?: number }) {
   return (
     <div aria-busy="true" aria-label="Loading">
       {Array.from({ length: n }).map((_, i) => (
-        <div className="card skeleton" key={i}><span style={{ width: 200, height: 16 }} /><span style={{ width: 140, height: 12 }} /><span style={{ width: 84, height: 24, borderRadius: 12 }} /></div>
+        <div className="card skeleton" key={i}>
+          <span style={{ width: '60%', height: 16 }} />
+          <span style={{ width: '40%', height: 12 }} />
+          <span style={{ width: 84, height: 24, borderRadius: 12 }} />
+        </div>
       ))}
     </div>
   );
@@ -209,13 +236,23 @@ export function AppBar({ title, back }: { title: string; back?: () => void }) {
   );
 }
 
-const TABS: Array<[string, string, IconName]> = [['Home', '/home', 'home'], ['Mess', '/mess', 'restaurant'], ['Notices', '/notices', 'campaign'], ['Requests', '/requests', 'assignment'], ['Profile', '/profile', 'person']];
+const TABS: Array<[string, string, IconName]> = [
+  ['Home', '/home', 'home'],
+  ['Mess', '/mess', 'restaurant'],
+  ['Notices', '/notices', 'campaign'],
+  ['Requests', '/requests', 'assignment'],
+  ['Profile', '/profile', 'person'],
+];
+
 export function TabBar({ active, unread = 0 }: { active: string; unread?: number }) {
   return (
     <nav className="tabbar" aria-label="Main">
       {TABS.map(([label, path, icon]) => (
         <a key={label} href={'#' + path} className={label === active ? 'tab is-active' : 'tab'} aria-current={label === active ? 'page' : undefined}>
-          <span className="tab-pill"><Icon name={icon} />{label === 'Notices' && unread > 0 && <span className="badge">{unread}</span>}</span>
+          <span className="tab-pill">
+            <Icon name={icon} />
+            {label === 'Notices' && unread > 0 && <span className="badge" aria-label={`${unread} unread`}>{unread}</span>}
+          </span>
           <span>{label}</span>
         </a>
       ))}
@@ -223,17 +260,30 @@ export function TabBar({ active, unread = 0 }: { active: string; unread?: number
   );
 }
 
-const STAFF_TABS: Array<[string, string, IconName]> = [['Home', '/staff', 'home'], ['Pending Actions', '/staff/pending', 'pending_actions'], ['Mess Report', '/staff/report', 'bar_chart'], ['Announce', '/staff/announce', 'campaign']];
-export function StaffBar({ active, onLogout }: { active: string; onLogout: () => void }) {
+const STAFF_TABS: Array<[string, string, IconName]> = [
+  ['Home', '/staff', 'home'],
+  ['Pending Actions', '/staff/pending', 'pending_actions'],
+  ['Mess Report', '/staff/report', 'bar_chart'],
+  ['Announce', '/staff/announce', 'campaign'],
+];
+
+export function StaffBar({ active, onLogout, userName }: { active: string; onLogout: () => void; userName?: string }) {
   return (
     <header className="staffbar">
-      <span className="brand">HostelFlow</span>
+      <span className="brand">
+        <Icon name="bed" size={22} />
+        HostelFlow
+      </span>
       <nav aria-label="Main">
         {STAFF_TABS.map(([label, path, icon]) => (
-          <a key={label} href={'#' + path} className={label === active ? 'stab is-active' : 'stab'} aria-current={label === active ? 'page' : undefined}><Icon name={icon} size={20} />{label}</a>
+          <a key={label} href={'#' + path} className={label === active ? 'stab is-active' : 'stab'} aria-current={label === active ? 'page' : undefined}>
+            <Icon name={icon} size={20} />
+            {label}
+          </a>
         ))}
       </nav>
-      <button type="button" className="icon-btn" aria-label="Log out" onClick={onLogout}><Icon name="logout" /></button>
+      {userName && <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text2)', whiteSpace: 'nowrap', paddingInline: 'var(--sp-2)' }}>{userName}</span>}
+      <button type="button" className="icon-btn" aria-label="Log out" title="Log out" onClick={onLogout}><Icon name="logout" /></button>
     </header>
   );
 }
