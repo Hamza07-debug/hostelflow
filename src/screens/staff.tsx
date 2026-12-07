@@ -132,28 +132,32 @@ export function ComplaintManagement({ id, onLogout }: { id: string; onLogout: ()
             {failed && <Banner kind="error" title="Couldn't save the status">The complaint is still {current.status}. Check your internet and try again.</Banner>}
             <h1>{current.title}</h1>
             {closed && <Banner kind="info" title="This complaint is Resolved">Resolved complaints are closed and cannot be changed here.</Banner>}
-            <dl className="card kv">
-              <div><dt>Complaint</dt><dd>{current.id}</dd></div>
-              <div><dt>Student</dt><dd>{current.studentName} · {current.room}</dd></div>
-              <div><dt>Category</dt><dd>{current.category}{current.repair ? ' (repair)' : ''}</dd></div>
-              <div><dt>Submitted</dt><dd>{ago(current.createdAt)}</dd></div>
-              <div><dt>Problem</dt><dd>{current.description}</dd></div>
-            </dl>
-            <h3 id="status-label">Status</h3>
-            <div className="filters" role="radiogroup" aria-labelledby="status-label">
-              {STATUSES.map((s) => <button key={s} type="button" role="radio" className="filter" aria-checked={s === status} aria-pressed={s === status} disabled={closed || busy} onClick={() => setStatus(s)}>{s === status && <Icon name="check" size={16} />}{s}</button>)}
-            </div>
-            <div className="field">
-              <label htmlFor="note">Resolution note</label>
-              <div className={'field-box area' + (noteError ? ' has-error' : '') + (closed ? ' is-disabled' : '')}>
-                <textarea id="note" value={note} maxLength={300} disabled={closed || busy} aria-invalid={!!noteError} aria-describedby="note-msg" onChange={(e) => setNote(e.target.value)} onBlur={() => setTouched(true)} />
+            <div className="staff-split">
+              <dl className="card kv">
+                <div><dt>Complaint</dt><dd>{current.id}</dd></div>
+                <div><dt>Student</dt><dd>{current.studentName} · {current.room}</dd></div>
+                <div><dt>Category</dt><dd>{current.category}{current.repair ? ' (repair)' : ''}</dd></div>
+                <div><dt>Submitted</dt><dd>{ago(current.createdAt)}</dd></div>
+                <div><dt>Problem</dt><dd>{current.description}</dd></div>
+              </dl>
+              <div className="staff-panel">
+                <h3 id="status-label">Status</h3>
+                <div className="filters" role="radiogroup" aria-labelledby="status-label">
+                  {STATUSES.map((s) => <button key={s} type="button" role="radio" className="filter" aria-checked={s === status} aria-pressed={s === status} disabled={closed || busy} onClick={() => setStatus(s)}>{s === status && <Icon name="check" size={16} />}{s}</button>)}
+                </div>
+                <div className="field">
+                  <label htmlFor="note">Resolution note</label>
+                  <div className={'field-box area' + (noteError ? ' has-error' : '') + (closed ? ' is-disabled' : '')}>
+                    <textarea id="note" value={note} maxLength={300} disabled={closed || busy} aria-invalid={!!noteError} aria-describedby="note-msg" onChange={(e) => setNote(e.target.value)} onBlur={() => setTouched(true)} />
+                  </div>
+                  <div className="row-between">
+                    <p id="note-msg" className={noteError ? 'field-msg is-error' : 'field-msg'} role={noteError ? 'alert' : undefined}>{noteError && <Icon name="error" size={16} />}{noteError || 'Required when you choose Resolved.'}</p>
+                    <p className="caption">{note.trim().length} / 300</p>
+                  </div>
+                </div>
+                <Button loading={busy} disabled={closed || !online || (!changed && !failed) || !!noteError} onClick={submit}>{busy ? 'Saving…' : failed ? 'Try again' : 'Save Update'}</Button>
               </div>
-              <div className="row-between">
-                <p id="note-msg" className={noteError ? 'field-msg is-error' : 'field-msg'} role={noteError ? 'alert' : undefined}>{noteError && <Icon name="error" size={16} />}{noteError || 'Required when you choose Resolved.'}</p>
-                <p className="caption">{note.trim().length} / 300</p>
-              </div>
             </div>
-            <Button loading={busy} disabled={closed || !online || (!changed && !failed) || !!noteError} onClick={submit}>{busy ? 'Saving…' : failed ? 'Try again' : 'Save Update'}</Button>
             <div className="spacer" />
             {snack && <Snackbar message={snack} action={undo ? 'Undo' : undefined} onAction={() => undo && save(undo.status, undo.note, true)} onClose={closeSnack} />}
           </>

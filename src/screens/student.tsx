@@ -73,15 +73,21 @@ export function Home({ user }: { user: User }) {
                   ? <><span className="big">Submitted</span><span className="inline"><Icon name="check_circle" size={16} />{mealWords(data.mess.meals)} · closes in {timeLeft(data.mess.cutoffAt)}</span><Button kind="secondary" disabled={stale} onClick={() => go('/mess')}>Edit meals</Button></>
                   : <><span className="big">Closes in {timeLeft(data.mess.cutoffAt)}</span><span className="inline"><Icon name="warning" size={16} />Not submitted yet</span><Button disabled={stale} onClick={() => go('/mess')}>Open Mess Attendance</Button></>}
             </div>
-            <div className="row-between"><h3>My requests</h3><Button kind="text" full={false} onClick={() => go('/leave')}>Apply for leave</Button></div>
-            {data.latest
-              ? <ListCard title={data.latest.title} meta={data.latest.id + ' · ' + data.latest.room} status={data.latest.status} onClick={() => go('/requests/' + data.latest!.id)} />
-              : <EmptyState icon="inbox" title="No requests yet" body="Complaints and leave requests you send will appear here." action="Submit Complaint" onAction={() => go('/requests/new')} />}
-            <h3>Announcements</h3>
-            {data.notices.length === 0 && <p className="caption">No announcements yet.</p>}
-            <div>{data.notices.map((n) => (
-              <div key={n.id} className={'notice' + (n.unread ? ' is-unread' : '')}><span className={'dot' + (n.unread ? ' is-unread' : '')} /><div><p className="notice-title">{n.title}</p><p className="caption">{n.meta}</p></div></div>
-            ))}</div>
+            <div className="home-grid">
+              <div className="home-col">
+                <div className="row-between"><h3>My requests</h3><Button kind="text" full={false} onClick={() => go('/leave')}>Apply for leave</Button></div>
+                {data.latest
+                  ? <ListCard title={data.latest.title} meta={data.latest.id + ' · ' + data.latest.room} status={data.latest.status} onClick={() => go('/requests/' + data.latest!.id)} />
+                  : <EmptyState icon="inbox" title="No requests yet" body="Complaints and leave requests you send will appear here." action="Submit Complaint" onAction={() => go('/requests/new')} />}
+              </div>
+              <div className="home-col">
+                <h3>Announcements</h3>
+                {data.notices.length === 0 && <p className="caption">No announcements yet.</p>}
+                <div>{data.notices.map((n) => (
+                  <div key={n.id} className={'notice' + (n.unread ? ' is-unread' : '')}><span className={'dot' + (n.unread ? ' is-unread' : '')} /><div><p className="notice-title">{n.title}</p><p className="caption">{n.meta}</p></div></div>
+                ))}</div>
+              </div>
+            </div>
           </>
         )}
       </main>

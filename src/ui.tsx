@@ -269,21 +269,26 @@ const STAFF_TABS: Array<[string, string, IconName]> = [
 
 export function StaffBar({ active, onLogout, userName }: { active: string; onLogout: () => void; userName?: string }) {
   return (
-    <header className="staffbar">
-      <span className="brand">
-        <Icon name="bed" size={22} />
-        HostelFlow
-      </span>
-      <nav aria-label="Main">
-        {STAFF_TABS.map(([label, path, icon]) => (
-          <a key={label} href={'#' + path} className={label === active ? 'stab is-active' : 'stab'} aria-current={label === active ? 'page' : undefined}>
-            <Icon name={icon} size={20} />
-            {label}
-          </a>
-        ))}
-      </nav>
-      {userName && <span style={{ fontSize: 'var(--text-sm)', color: 'var(--text2)', whiteSpace: 'nowrap', paddingInline: 'var(--sp-2)' }}>{userName}</span>}
-      <button type="button" className="icon-btn" aria-label="Log out" title="Log out" onClick={onLogout}><Icon name="logout" /></button>
-    </header>
+    <>
+      <header className="staffbar">
+        <span className="brand">
+          <Icon name="bed" size={22} />
+          HostelFlow
+        </span>
+        <nav aria-label="Main">
+          {STAFF_TABS.map(([label, path, icon]) => (
+            <a key={label} href={'#' + path} className={label === active ? 'stab is-active' : 'stab'} aria-current={label === active ? 'page' : undefined}>
+              <Icon name={icon} size={20} />
+              {label}
+            </a>
+          ))}
+        </nav>
+        {userName && <span className="staffbar-user">{userName}</span>}
+        <button type="button" className="icon-btn" aria-label="Log out" title="Log out" onClick={onLogout}><Icon name="logout" /></button>
+      </header>
+      <div className="desktop-topbar" aria-hidden="true">
+        <h1>{active}</h1>
+      </div>
+    </>
   );
 }
